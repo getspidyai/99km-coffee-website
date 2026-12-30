@@ -1,0 +1,28 @@
+name: Fix media cards
+on:
+  push:
+    paths: ['.github/workflows/fix-media-cards.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib,re
+          R=pathlib.Path('.')
+          wf=(R/'.github/workflows/owner-highlight.yml').read_text()
+          blocks=re.findall(r"'''(.*?)'''",wf,re.S)
+          media=[b for b in blocks if 'Wow Tamizhaa — Success Story' in b][0]
+          p=R/'about.html'; t=p.read_text()
+          t=re.sub(r'(<h2>Watch &amp; read Mano Solomon in the media</h2>).*?(<p class="owner-note")',r'\1'+media.replace('\\','\\\\')+r'\2',t,flags=re.S)
+          p.write_text(t); print('media fixed')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git diff --cached --quiet || git commit -m "Fix Mano Solomon media cards on About"
+          git push
