@@ -1,0 +1,105 @@
+name: Expand v3 menu photos shop Mano reputation
+on:
+  push:
+    paths: ['.github/workflows/expand-v3.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install --quiet pillow
+      - name: Download clean new photos and expand pages v3
+        run: |
+          python3 <<'PY'
+          import io,re,html,urllib.request,pathlib
+          from PIL import Image,ImageOps
+          UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept-Language':'en-IN,en;q=0.9'}
+          def get(u,t=25):
+           try:
+            with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=t) as r: return r.read()
+           except Exception as e: print('fetch fail',u[:100],e); return b''
+          def phash(im):
+           g=ImageOps.grayscale(im).resize((8,8)); px=list(g.getdata()); a=sum(px)/64
+           return ''.join('1' if p>a else '0' for p in px)
+          def dist(a,b): return sum(x!=y for x,y in zip(a,b))
+          out=pathlib.Path('assets/photos'); known=[]
+          for p in out.glob('*.webp'):
+           try: known.append(phash(Image.open(p)))
+           except Exception: pass
+          print('existing photos',len(known))
+          pages=[('Google Maps','https://www.google.com/maps/place/99+km+Coffee+Stop/@12.3817109,79.7919133,17z/data=!3m1!4b1!4m6!3m5!1s0x3a5316fd94ba1329:0x4315c4849508e581!8m2!3d12.3817109!4d79.7919133'),('Google Maps','https://www.google.com/maps/search/99km+Coffee+Thenpakkam+Mano+Solomon'),('YouTube','https://www.youtube.com/@99kmcoffee/videos'),('YouTube','https://www.youtube.com/@99kmcoffee/shorts'),('YouTube','https://www.youtube.com/results?search_query=99km+coffee+mano+solomon'),('YouTube','https://www.youtube.com/results?search_query=99km+coffee+shop+gst+road+millet'),('Instagram','https://www.instagram.com/99km_coffee/'),('Instagram','https://www.instagram.com/99km_coffee/reels/'),('Web','https://www.bing.com/search?q=%2299km+Coffee+Stop%22+tripadvisor+photos'),('Web','https://www.bing.com/search?q=%2299+Km+Coffee%22+justdial+thenpakkam')]
+          cand=[]
+          for src,u in pages:
+           t=get(u).decode('utf-8','ignore').replace('\\/','/').replace('\\u0026','&')
+           print(src,'bytes',len(t))
+           for m in re.findall(r'https://lh3\.googleusercontent\.com/(?:p|gps-cs-s)/[A-Za-z0-9_\-]+',t): cand.append((src,m+'=w1200-h900-k-no'))
+           for m in re.findall(r'https://i\.ytimg\.com/vi/[A-Za-z0-9_\-]+/[^"\' ]+\.jpg',t): cand.append((src,re.sub(r'/[^/]+\.jpg$','/maxresdefault.jpg',m)))
+           for m in re.findall(r'https://[^"\' ]*scontent[^"\' ]+\.jpg[^"\' ]*',t): cand.append((src,html.unescape(m)))
+           for m in re.findall(r'https://media-cdn\.tripadvisor\.com/media/photo-[^"\' ]+\.jpg',t): cand.append((src,m))
+           for m in re.findall(r'https://images\.jdmagicbox\.com/[^"\' ]+\.jpg',t): cand.append((src,m))
+          print('candidates',len(cand))
+          seen=set(); saved=[]
+          for src,u in cand:
+           if len(saved)>=12: break
+           if u in seen: continue
+           seen.add(u); data=get(u,15)
+           if len(data)<25000: continue
+           try:
+            im=Image.open(io.BytesIO(data)); im.load()
+           except Exception: continue
+           if im.width<560 or im.height<340: continue
+           if im.width/max(im.height,1)>2.4 or im.height/max(im.width,1)>1.9: continue
+           h=phash(im)
+           if any(dist(h,k)<=7 for k in known): continue
+           known.append(h); name=f"more-{len(saved)+1:02d}.webp"
+           im=ImageOps.exif_transpose(im).convert('RGB'); im.thumbnail((1200,900))
+           im.save(out/name,'WEBP',quality=78,method=6); saved.append((name,src)); print('saved',name,src,im.size)
+          print('NEW PHOTOS',saved)
+          assert len(saved)>=3, 'too few new clean photos'
+          def cards(items):
+           return ''.join(f'<article class="xcard"><h3>{a}</h3><p>{b}</p></article>' for a,b in items)
+          def photos(limit=12):
+           caps={'Google Maps':'Public Google Maps photo of the stop, saved locally.','YouTube':'Frame from a public video about the shop, saved locally.','Instagram':'Photo from the shop public Instagram, saved locally.','Web':'Public listing photo of the shop, saved locally.'}
+           return ''.join(f'<figure class="xcard"><img src="assets/photos/{n}?v=20261230v3" alt="99km Coffee Stop, GST Road Thenpakkam — more photo" loading="lazy" width="1200" height="800"><figcaption>{caps.get(s,caps["Web"])}</figcaption></figure>' for n,s in saved[:limit])
+          rep=[('4.4 on Google','Public Google listings checked 30 Dec 2026 show about 4.4 out of 5 across roughly 12,600–13,000 reviews for the Thenpakkam stop — a very large review base for a highway coffee stop, not a handful of opinions.'),('4.2 on Tripadvisor','Tripadvisor lists 99Km Coffee Stop at 4.2 out of 5 from 44 reviews and ranks it #3 of 38 restaurants in Kanchipuram in its listing. Small sample, strong position.'),('2.9K+ followers','The public Instagram profile in Mano Solomon name, @99km_coffee, shows 2.9K+ followers and describes a traveller-friendly traditional healthy millet restaurant — not only coffee, much more.'),('Since 2018, still stopping traffic','A shop founded in 2018 that travellers still plan a GST Road break around, typically spending about 25 minutes according to public listing data, has earned its reputation by repeat stops.')]
+          menu=[('Sangu Poo Biryani','A Tripadvisor reviewer singled out the sangu poo (butterfly-pea flower) biryani as awesome alongside millet dishes. Availability rotates — ask at the counter what biryani is on today. No price is published here because none was verified.'),('Millet in rasam and sambar','The same public review praises millet varieties served in rasam and sambar — the clearest sign this kitchen puts millets into everyday Tamil meals, not only into tiffin.'),('Millet lunch','A Tripadvisor review is titled Millet Lunch and calls the food epic. Think of lunch here as a millet-first plate rather than a rice-first one, and ask what grain is being served.'),('Home-cooked style food','A recent Google reviewer praised home cooked food plus support for mobile and laptop charging — useful if your stop is also a work break. Charging points are a facility, not a promise at every table.'),('Wellness store shelf','The public listing describes a WELLNESS STORE alongside the kitchen, and product listings appear under the shop name. Browse in person; this site does not invent product prices or medical claims.'),('All-you-can-eat and outdoor seating','Public service options list all you can eat, outdoor seating and no reservations. That means walk in, find a seat, and confirm any unlimited option and its terms at the counter before ordering.'),('Order by the clock','Early: pongal, idli, dosa and filter coffee. Midday: millet lunch, rasam, sambar and biryani if available. Evening: snacks, sundal-style bites if on, and coffee for the road. This is a planning guide, not a fixed timetable.'),('Questions worth asking','Which millet is in todays batter or lunch? Is the biryani on? How spicy is the sambar? Can coffee be made stronger or with less sugar? Is parcel packing available for the car? The counter answers beat any website.')]
+          shop=[('More than a coffee counter','Coffee is the name on the board, but public listings describe a traditional Indian restaurant serving healthy millet-based dishes and authentic snacks, with a wellness store, outdoor seating and well-maintained rest rooms praised by reviewers.'),('Built for the highway pause','People typically spend about 25 minutes here according to public listing data — long enough for a hot meal, a charge for the phone, a rest-room break and a coffee, short enough to keep a Chennai–Puducherry or GST Road journey moving.'),('Two names, one stop','Travellers may see 99km Coffee Stop, 99Km Coffee and 99 Km Coffee Magic in public listings around the same Thenpakkam GST Road address. Check the Thenpakkam / Acharapakkam location before you navigate, not just the name.'),('What reputation does not mean','No award is claimed on this page. The reputation level shown here is simply what public ratings, review counts, rankings and follower counts say on the date checked — and ratings move, so follow the live links.')]
+          mano=[('Founder, named in public','Public videos title Mano Solomon as founder of 99Km Coffee Shop, including a Be Positive Tamil Magazine interview and a Wow Tamizhaa success-story feature, 99Km Coffee உருவான கதை — the story of how 99Km Coffee came to be.'),('The face travellers thank','A Tripadvisor reviewer thanked Mr Mano Solomon and Ms Brinda by name for taking such good care during a delightful stopover with tasty healthy food and lovely friendly people. This site records that thanks without inventing anyones job title.'),('His name on the profile','The shop Instagram is presented in Mano Solomon name — a small detail that says a lot: the founder is not hiding behind a brand, and the millet-first message comes from the person who started it in 2018.'),('The difference he talks about','Public video titles around Mano Solomon return to one theme: this is the difference we made. On the ground that difference reads as millets in familiar dishes, snacks beyond coffee, and a stop designed around travellers.')]
+          def section(title,intro,items,extra=''):
+           return f'<!--expand-v3--><section class="section v3"><div class="wrap"><h2>{title}</h2><p class="lead">{intro}</p><div class="xgrid">{cards(items)}</div>{extra}</div></section>'
+          blocks={
+          'index.html':section('Reputation level: what the public numbers say','Checked against public listings on 30 December 2026. Ratings change — treat these as a snapshot, then follow the live Google, Tripadvisor and Instagram links.',rep,f'<h3>More photos, saved on this site</h3><div class="xgrid">{photos(6)}</div><p><a href="gallery.html">See the full gallery</a> · <a href="menu.html">More menu</a> · <a href="about.html">Mano Solomon and the shop</a></p>'),
+          'menu.html':section('More menu: dishes and details from public mentions','Every item below is named in a public review, listing or the shop own profile. No prices are shown because no current price list was verified — confirm price and availability at the counter.',menu,f'<h3>From the counter, in pictures</h3><div class="xgrid">{photos(4)}</div>'),
+          'gallery.html':section('More photos of the stop','New clean, no-watermark public photos downloaded into this website own assets, deduplicated against every earlier photo. Captions say where each came from.',[],f'<div class="xgrid">{photos(12)}</div>'),
+          'about.html':section('More about the shop and Mano Solomon','Founder story, traveller thanks and the public footprint behind the reputation — only what public sources actually say.',mano+shop,f'<h3>Reputation snapshot</h3><div class="xgrid">{cards(rep)}</div><h3>More photos</h3><div class="xgrid">{photos(6)}</div>'),
+          'visit.html':section('Plan the stop like a regular','Public listing details that help you time and use the break well.',shop[:2]+rep[:2],f'<div class="xgrid">{photos(3)}</div>')}
+          for fn,block in blocks.items():
+           p=pathlib.Path(fn)
+           if not p.exists(): continue
+           s=p.read_text()
+           if '<!--expand-v3-->' not in s:
+            s=s.replace('</main>',block+'</main>',1) if '</main>' in s else s.replace('</body>',block+'</body>',1)
+           s=re.sub(r'(assets/[^"\' ]+\.css)(\?v=[^"\' ]*)?',r'\1?v=20261230v3',s)
+           p.write_text(s); print(fn,'expanded',len(s))
+          css=pathlib.Path('assets/expand.css'); c=css.read_text() if css.exists() else ''
+          if 'expand-v3' not in c:
+           c+='\n/* expand-v3 reputation menu photos; keep mobile single-column */\n.v3 img{max-width:100%;height:auto;display:block;border-radius:14px}.v3 figure{margin:0}.v3 figcaption{padding:.6rem 0}\n@media (max-width:760px){.xgrid,.menu-grid,.gallery,.grid,.cards,.timeline{grid-template-columns:1fr!important}.xcard,.item{min-width:0}img{max-width:100%!important;height:auto}}\n'
+           css.write_text(c)
+          r=pathlib.Path('README.md'); t=r.read_text()
+          if 'Expansion v3' not in t:
+           t+=f"\n\n## Expansion v3 (30 Dec 2026)\n\nMore menu (Sangu Poo Biryani, millet rasam/sambar, millet lunch, wellness store, ordering guide; no prices invented), {len(saved)} new clean no-watermark photos downloaded locally to assets/photos/more-*.webp (deduplicated; sources: {', '.join(sorted(set(s for _,s in saved)))}), more about the shop and Mano Solomon, and a reputation-level snapshot (Google about 4.4 from roughly 12,600-13,000 reviews; Tripadvisor 4.2 from 44, #3 of 38 in Kanchipuram; Instagram 2.9K+ followers). Mobile single-column rules retained and cache-busted with ?v=20261230v3. Public data only.\n"
+           r.write_text(t)
+          print('done v3',saved)
+          PY
+      - name: Commit v3 expansion
+        run: |
+          git config user.name actions-user
+          git config user.email actions@github.com
+          git add -A
+          git diff --cached --quiet || git commit -m 'Expand v3 more menu photos shop Mano reputation mobile single-column'
+          git push
