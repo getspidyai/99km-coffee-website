@@ -1,0 +1,44 @@
+name: mobile-fix2-20261230
+on:
+  push:
+    paths: ['.github/workflows/mobile-fix2-20261230.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import re,glob
+          css=r'''
+          /* MOBILE-FIX-20261230m3 universal single column */
+          @media (max-width:900px){
+          *{grid-template-columns:minmax(0,1fr)!important}
+          .xsec{padding:48px 18px!important}.xwrap{width:100%!important;max-width:100%!important}
+          .xgrid,.xstats,.xphotos,.timeline,.grid,.photo-grid,.gallery-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;width:100%!important}
+          .xgrid>*,.xstats>*,.xphotos>*,.timeline>*{min-width:0!important;width:100%!important;max-width:100%!important}
+          .xphotos img{width:100%!important;height:250px!important;object-fit:cover}
+          .xstats div{padding:16px!important}.strip .wrap,.price-row,.hero-owner,.btns{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;text-align:center!important}
+          .tl{padding:18px!important}.tl .yr{margin-bottom:6px}
+          .owner-copy,.owner-intro,.prose,.sec-head{max-width:100%!important;width:100%!important}
+          }
+          '''
+          for f in ['assets/site.css','assets/expand.css']:
+              s=open(f).read()
+              if 'MOBILE-FIX-20261230m3' not in s:
+                  open(f,'w').write(s.rstrip()+'\n'+css)
+          for f in glob.glob('*.html'):
+              s=open(f).read()
+              s=re.sub(r'((?:site|expand)\.css)(\?v=[^"\' ]*)?',r'\1?v=20261230m3',s)
+              open(f,'w').write(s)
+          print('done')
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add assets/site.css assets/expand.css '*.html'
+          git diff --cached --stat
+          git diff --cached --quiet || git commit -m 'Mobile fix m3 universal single column xgrid timeline gallery cache-bust'
+          git push
