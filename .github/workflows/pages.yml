@@ -1,0 +1,24 @@
+name: Unpack site to root
+on:
+  push:
+    branches: [main]
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  unpack:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Unzip site contents to root
+        run: |
+          if [ -f 99km.zip ]; then
+            unzip -o 99km.zip -d _extract
+            cp -a _extract/site/. .
+            rm -rf _extract 99km.zip
+            git config user.name "github-actions[bot]"
+            git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+            git add -A
+            git commit -m "Deploy site contents to root for GitHub Pages preview"
+            git push
+          fi
