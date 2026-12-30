@@ -230,3 +230,50 @@ footer p{font-size:15.5px;max-width:38ch;margin-top:20px}
           @media(max-width:380px){.strip .wrap,.stats{grid-template-columns:1fr!important}.owner-badge img{width:52px;height:52px}}
           
 .owner-photo>img{height:auto!important;max-height:560px}.owner-badge img{height:64px!important}.hero-owner img{height:34px!important}
+
+/* v4: mobile header fix + roadmap + Google reviews + recognition */
+html{scroll-padding-top:92px}body{overflow-x:clip}.site-head{max-width:100vw}
+.roadmap{background:linear-gradient(180deg,#fff8ec,#f7ead2)}
+.road-lede{max-width:720px;font-size:1.08rem;line-height:1.65}
+.road{position:relative;display:grid;gap:1rem;margin:2.2rem 0 0;padding-left:0;list-style:none}
+.road:before{content:"";position:absolute;left:31px;top:12px;bottom:12px;width:3px;border-radius:3px;background:repeating-linear-gradient(180deg,var(--rust) 0 10px,transparent 10px 18px);opacity:.55}
+.mile{position:relative;display:grid;grid-template-columns:64px 1fr;gap:1.1rem;align-items:start;background:#fff;border:1px solid #ead9c2;border-radius:20px;padding:1.25rem 1.4rem;box-shadow:0 12px 32px rgba(58,33,19,.07)}
+.mile .km{width:64px;height:64px;border-radius:50%;background:var(--forest);color:#f2c879;display:grid;place-items:center;text-align:center;font-weight:900;line-height:1.05;font-size:.82rem;z-index:1;border:4px solid #fff8ec}
+.mile h3{margin:.15rem 0 .35rem;font-size:1.25rem}.mile p{margin:0;line-height:1.6;color:#4a3826}
+.mile .tag{display:inline-block;font-size:.72rem;font-weight:800;letter-spacing:.12em;text-transform:uppercase;color:var(--rust)}
+.road-photos{display:grid;grid-template-columns:1.2fr .8fr .8fr;gap:1rem;margin-top:1rem}
+.road-photos figure{margin:0}.road-photos img{width:100%;height:240px;object-fit:cover;border-radius:18px;display:block}
+.road-photos figcaption{font-size:.85rem;padding:.5rem .2rem;color:#6b543c}
+.reviews{background:var(--forest);color:#fff8ec}.reviews h2{color:#fff8ec}.reviews .eyebrow{color:#f2c879}
+.rev-head{display:flex;flex-wrap:wrap;gap:1.2rem;align-items:center;justify-content:space-between}
+.rev-score{display:flex;gap:1rem;align-items:center;background:rgba(255,248,236,.1);border:1px solid rgba(255,248,236,.25);border-radius:18px;padding:1rem 1.3rem}
+.rev-score b{font-size:2.6rem;line-height:1}.rev-score .stars{color:#f2c879;letter-spacing:.15em}
+.rev-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.6rem}
+.rev-card{background:#fff8ec;color:#2a1a0e;border-radius:18px;padding:1.25rem;display:flex;flex-direction:column;gap:.6rem}
+.rev-card blockquote{margin:0;font-size:1.05rem;line-height:1.55;font-weight:600}
+.rev-card figcaption{margin-top:auto;font-size:.88rem;color:#6b543c}.rev-card .stars{color:#c47b12;letter-spacing:.12em}
+.themes{display:flex;flex-wrap:wrap;gap:.55rem;margin-top:1.4rem}.themes span{border:1px solid rgba(255,248,236,.4);border-radius:999px;padding:.45rem .85rem;font-size:.88rem}
+.rev-note{font-size:.88rem;opacity:.85;margin-top:1rem}.rev-note a{color:#f2c879;font-weight:700}
+.recog-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(240px,1fr));gap:1rem;margin-top:1.6rem}
+.recog{background:#fff;border:1px solid #ead9c2;border-top:5px solid var(--rust);border-radius:16px;padding:1.25rem}
+.recog b{display:block;font-size:1.05rem;margin-bottom:.4rem}.recog p{margin:0;line-height:1.55;color:#4a3826}
+.portrait-note{font-size:.86rem;opacity:.85;margin-top:.8rem}
+@media(max-width:760px){
+ html{scroll-padding-top:118px}
+ .topbar{font-size:.72rem;padding:6px 10px;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;text-align:center}
+ .site-head{position:sticky;top:0;z-index:60}
+ .head-in{display:grid!important;grid-template-columns:minmax(0,1fr) auto;grid-template-areas:"brand call" "nav nav";align-items:center;gap:6px 10px;padding:9px 14px 8px!important;width:100%!important}
+ .brand{grid-area:brand;justify-content:flex-start!important;min-width:0;gap:9px}
+ .brand .mark{width:38px;height:38px;flex:0 0 38px;font-size:.8rem}
+ .brand .name{font-size:1.02rem;white-space:nowrap}.brand .sub{font-size:.62rem;letter-spacing:.14em;white-space:nowrap}
+ .head-in>.btn{grid-area:call;padding:9px 14px!important;font-size:.9rem;min-height:40px;white-space:nowrap}
+ .head-in nav,.main-nav{grid-area:nav;display:flex!important;flex-wrap:nowrap!important;justify-content:flex-start!important;gap:2px;overflow-x:auto;overflow-y:hidden;scrollbar-width:none;-webkit-overflow-scrolling:touch;max-width:100%;padding-bottom:2px}
+ .head-in nav::-webkit-scrollbar{display:none}
+ .head-in nav a,.main-nav a{flex:0 0 auto;white-space:nowrap;padding:8px 10px!important;font-size:.88rem;min-height:38px;display:inline-flex;align-items:center;border-radius:999px}
+ section{scroll-margin-top:118px}
+ .road:before{left:23px}.mile{grid-template-columns:48px 1fr;gap:.85rem;padding:1rem}
+ .mile .km{width:48px;height:48px;font-size:.68rem;border-width:3px}
+ .road-photos{grid-template-columns:1fr}.road-photos img{height:210px}
+ .rev-score{width:100%}.rev-grid,.recog-grid{grid-template-columns:1fr!important}
+}
+@media(max-width:380px){.brand .sub{display:none}.head-in>.btn{padding:8px 11px!important;font-size:.85rem}.brand .name{font-size:.96rem}}
