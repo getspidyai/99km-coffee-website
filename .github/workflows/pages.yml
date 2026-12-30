@@ -5,20 +5,24 @@ on:
   workflow_dispatch:
 permissions:
   contents: write
+concurrency:
+  group: unpack-site
+  cancel-in-progress: true
 jobs:
   unpack:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
-      - name: Unzip site contents to root
+      - name: Unzip updated site contents to root
         run: |
-          if [ -f 99km.zip ]; then
-            unzip -o 99km.zip -d _extract
+          if [ -f 99km-5ac0690d.zip ]; then
+            unzip -o 99km-5ac0690d.zip -d _extract
+            rm -rf assets index.html menu.html gallery.html about.html visit.html contact.html terms.html privacy.html sitemap.xml robots.txt .nojekyll
             cp -a _extract/site/. .
-            rm -rf _extract 99km.zip
+            rm -rf _extract 99km-5ac0690d.zip 99km.zip
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
-            git commit -m "Deploy site contents to root for GitHub Pages preview"
+            git commit -m "Deploy updated site contents to root for GitHub Pages preview"
             git push
           fi
