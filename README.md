@@ -15,3 +15,21 @@ Real, no-watermark photographs in `assets/photos/` (WebP, lazy-loaded) from the 
 ## Facts shown
 
 Open daily 6 am–10 pm · 4.4 rating from 13,270 Google reviews · Phone 96297 81777.
+
+
+## Content expansion (Dec 2026)
+
+Added owner/story (Mano Solomon), why-famous, millet menu guide, route planner, review themes, amenities, social hub and photo sections to index/about/menu/gallery/visit/contact.
+
+### New photos (WebP, lazy-loaded)
+- assets/photos/visit-01.webp — YouTube
+
+### Public sources
+- Instagram @99km_coffee (Mano Solomon; traveller-friendly, traditional healthy millet snacks)
+- YouTube @99kmcoffee (traditional vegetarian millet food)
+- Google Maps listing: 4.4 stars, 13,270 reviews, Rs1-200 reported, 6 AM-10 PM, amenities, review topics (traditional/vada/millets/pongal), plus code 2RC9+QJ Thenpakkam
+- Public Tamil interviews/features: Wow Tamizhaa, Malathi Views, Be Positive Tamil Magazine; EV charging inauguration poster naming Mano Solomon as founder
+- Facebook: no verified official page found; site links to Facebook search for stories/reels
+
+### Confirmation needed from owner
+Founding year/full bio, Flite 99 Aircraft Restaurant relationship, organic/fashion/toy shop ranges, EV connector types, official Facebook page, preferred enquiries number. No menu prices, awards or reviews invented.
