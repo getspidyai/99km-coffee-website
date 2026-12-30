@@ -1,0 +1,45 @@
+name: Fix owner mobile CSS
+on:
+  push:
+    paths: ['.github/workflows/fix-owner-mobile.yml']
+permissions:
+  contents: write
+jobs:
+  build:
+    if: github.actor != 'github-actions[bot]'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 - <<'PY'
+          import pathlib,re
+          R=pathlib.Path('.')
+          wf=(R/'.github/workflows/owner-highlight.yml').read_text()
+          blocks=re.findall(r"(?:css|mob)='''(.*?)'''",wf,re.S)
+          extra='\n.owner-photo>img{height:auto!important;max-height:560px}.owner-badge img{height:64px!important}.hero-owner img{height:34px!important}\n'
+          for f in R.glob('assets/*.css'):
+              t=f.read_text()
+              for b in blocks:
+                  if b.strip()[:40] not in t: t+=b
+              if 'max-height:560px' not in t: t+=extra
+              f.write_text(t); print(f, len(t))
+          for p in R.glob('*.html'):
+              t=p.read_text()
+              if '>The Owner</a>' not in t:
+                  t=t.replace('>Our story</a>','>Our story</a><a href="about.html#owner">The Owner</a>',1)
+              t=re.sub(r'site\.css\?v=[0-9]+','site.css?v=99',t)
+              t=t.replace('assets/expand.css"','assets/expand.css?v=99"')
+              t=re.sub(r'expand\.css\?v=[0-9]+','expand.css?v=99',t)
+              p.write_text(t)
+          idx=R/'index.html'; t=idx.read_text()
+          if 'hero-owner' not in t:
+              pill='<a class="hero-owner" href="about.html#owner"><img src="assets/photos/owner-mano-solomon.webp" alt="Mano Solomon"> Founded by entrepreneur <b>Mano Solomon</b> — meet the owner →</a>'
+              t=t.replace('<div class="hero-stats"',pill+'<div class="hero-stats"',1)
+              idx.write_text(t)
+          print('fixed',len(blocks))
+          PY
+          git config user.name github-actions
+          git config user.email actions@github.com
+          git add -A
+          git diff --cached --quiet || git commit -m "Fix owner/mobile CSS path nav hero pill"
+          git push
