@@ -136,3 +136,7 @@ iframe{width:100%!important;height:320px!important}
 .tl{padding:18px!important}.tl .yr{margin-bottom:6px}
 .owner-copy,.owner-intro,.prose,.sec-head{max-width:100%!important;width:100%!important}
 }
+
+/* expand-v3 reputation menu photos; keep mobile single-column */
+.v3 img{max-width:100%;height:auto;display:block;border-radius:14px}.v3 figure{margin:0}.v3 figcaption{padding:.6rem 0}
+@media (max-width:760px){.xgrid,.menu-grid,.gallery,.grid,.cards,.timeline{grid-template-columns:1fr!important}.xcard,.item{min-width:0}img{max-width:100%!important;height:auto}}
