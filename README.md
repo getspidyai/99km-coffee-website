@@ -53,3 +53,8 @@ Founding year/full bio, Flite 99 Aircraft Restaurant relationship, organic/fashi
 ## Expansion v3 (30 Dec 2026)
 
 More menu (Sangu Poo Biryani, millet rasam/sambar, millet lunch, wellness store, ordering guide; no prices invented), 12 new clean no-watermark photos downloaded locally to assets/photos/more-*.webp (deduplicated; sources: YouTube), more about the shop and Mano Solomon, and a reputation-level snapshot (Google about 4.4 from roughly 12,600-13,000 reviews; Tripadvisor 4.2 from 44, #3 of 38 in Kanchipuram; Instagram 2.9K+ followers). Mobile single-column rules retained and cache-busted with ?v=20261230v3. Public data only.
+
+
+## Mobile header stretch (30 Dec 2026)
+
+Final CSS authority: phone header stretches full width, logo/name left, call button right, navigation full width below, no centred narrow column, no overlap; content remains single-column. Cache-busted ?v=20261230hdr.
