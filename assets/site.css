@@ -277,3 +277,41 @@ html{scroll-padding-top:92px}body{overflow-x:clip}.site-head{max-width:100vw}
  .rev-score{width:100%}.rev-grid,.recog-grid{grid-template-columns:1fr!important}
 }
 @media(max-width:380px){.brand .sub{display:none}.head-in>.btn{padding:8px 11px!important;font-size:.85rem}.brand .name{font-size:.96rem}}
+
+/* MOBILE-FIX-20261230m2 single column under 900px, final authority */
+:root{--rust:#c05a1a;--forest:#183c27}
+@media (max-width:900px){
+html,body{overflow-x:clip!important;max-width:100%!important;width:100%!important}
+body{padding-bottom:84px}
+*,*::before,*::after{box-sizing:border-box!important}
+.wrap{width:100%!important;max-width:100%!important;margin-left:auto!important;margin-right:auto!important;padding-left:18px!important;padding-right:18px!important}
+img,video,iframe,svg{max-width:100%!important}
+p,li,h1,h2,h3,h4,a,span,td,th{overflow-wrap:break-word}
+h1{font-size:40px!important;line-height:1.08!important}h2{font-size:32px!important;line-height:1.15!important}
+section{padding:52px 0!important}.page-hero{padding:44px 0 36px!important}
+.hero-in,.split,.owner-grid,.foot,.info-grid,.menu-grid,.dish-grid,.gal,.tl,.road-grid,.road-photos,.media-grid,.rev-grid,.recog-grid,.themes,.hero-stats,.owner-points,.visit-grid,.contact-grid,.story-grid,.values,.cards,.menu-item,.road-row,.rating-band,.cta-band,[style*="grid-template-columns"]{display:grid!important;grid-template-columns:minmax(0,1fr)!important;flex-direction:column!important;gap:20px!important;width:100%!important;max-width:100%!important}
+.hero-in>*,.split>*,.owner-grid>*,.foot>*,.info-grid>*,.menu-grid>*,.dish-grid>*,.gal>*,.tl>*,.road-grid>*,.road-photos>*,.media-grid>*,.rev-grid>*,.recog-grid>*,.themes>*,.hero-stats>*,.owner-points>*,.visit-grid>*,.contact-grid>*,.menu-item>*{min-width:0!important;width:100%!important;max-width:100%!important;grid-column:auto!important;grid-row:auto!important;margin-left:0!important;margin-right:0!important}
+.topbar .wrap{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;text-align:center!important;gap:4px 14px!important;padding-top:8px!important;padding-bottom:8px!important}
+.site-head{position:static!important}
+.head-in{display:flex!important;flex-direction:column!important;align-items:center!important;gap:10px!important;padding-top:14px!important;padding-bottom:14px!important;height:auto!important}
+.brand{justify-content:center!important;max-width:100%!important}.brand .bname{font-size:24px!important;white-space:normal!important}.brand .bsub{white-space:normal!important}
+nav.main,.main-nav{display:flex!important;flex-wrap:wrap!important;justify-content:center!important;gap:6px!important;width:100%!important;height:auto!important;overflow:visible!important}
+nav.main a,.main-nav a{padding:9px 11px!important;font-size:15px!important;white-space:normal!important;text-align:center}
+.hero{padding:40px 0 48px!important}.hero-media,.hero-photo{min-height:0!important;height:auto!important}.hero-media img,.hero-photo img{width:100%!important;height:auto!important;max-height:420px;object-fit:cover}
+.hero-badge,.owner-badge,.badge-num{position:static!important;left:auto!important;right:auto!important;bottom:auto!important;top:auto!important;margin:14px 0 0!important;width:auto!important;max-width:100%!important}
+.hero-cta,.cta-row{display:flex!important;flex-direction:column!important;gap:12px!important;width:100%!important}
+.btn{display:block!important;width:100%!important;max-width:100%!important;white-space:normal!important;text-align:center!important}
+.hero-stats{padding:18px!important}.stat{border:0!important;padding:10px 0!important;text-align:left!important}
+.owner-photo,.owner-media{height:auto!important;min-height:0!important}.owner-photo img,.owner-media img{width:100%!important;height:auto!important;max-height:560px;object-fit:cover}
+.dish-card{display:flex!important;flex-direction:column!important}.dish-card img{width:100%!important;height:220px!important;object-fit:cover}
+.gal a,.gal figure{height:250px!important}.gal img{width:100%!important;height:100%!important;object-fit:cover}
+.road-line,.road-dot{display:none!important}.road-card{margin:0!important;width:100%!important}.road-km{width:auto!important;justify-self:start}
+.mile{padding:22px!important}.mile .km{display:inline-block;margin-bottom:10px}
+.theme{width:100%!important}.rev-card,.recog-card,.media-card,.info-card{width:100%!important;min-width:0!important}
+.rating-band,.cta-band{text-align:center!important;align-items:stretch!important}
+.menu-item .price{position:static!important;text-align:left!important}
+.foot-bottom{display:flex!important;flex-direction:column!important;gap:10px!important;text-align:center!important}
+table{display:block!important;overflow-x:auto!important;max-width:100%!important}
+input,select,textarea{width:100%!important;max-width:100%!important;font-size:16px!important}
+iframe{width:100%!important;height:320px!important}
+}
