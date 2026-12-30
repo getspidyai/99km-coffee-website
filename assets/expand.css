@@ -83,3 +83,6 @@
  header nav.main a{flex:0 0 auto;white-space:nowrap;padding:8px 10px!important;font-size:.9rem;min-height:38px!important;display:inline-flex;align-items:center;border-radius:999px}
 }
 @media(max-width:380px){.bsub{display:none}.head-in .call{padding:8px 11px!important;font-size:.85rem}.bname{font-size:.98rem!important}}
+
+/* v101 color fixes */
+.reviews{background:#173d2a!important;color:#fff8ec}.reviews h2{color:#fff8ec!important}.mile .km{background:#3a2113!important}.reviews .themes{display:flex!important;flex-wrap:wrap}.recog{border-top-color:#b45309}
