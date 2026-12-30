@@ -1,0 +1,142 @@
+name: Expand 99km content and photos
+on:
+  push:
+    paths: ['.github/workflows/expand-content.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  expand:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install --quiet pillow
+      - name: Download clean real photos and expand pages
+        run: |
+          python3 <<'PY'
+          import io,os,re,html,urllib.request,pathlib
+          from PIL import Image,ImageOps
+          UA={'User-Agent':'Mozilla/5.0 (X11; Linux x86_64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept-Language':'en-IN,en;q=0.9'}
+          def get(u,t=25):
+           try:
+            with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=t) as r: return r.read()
+           except Exception as e: print('fetch fail',u[:90],e); return b''
+          def phash(im):
+           g=ImageOps.grayscale(im).resize((8,8)); px=list(g.getdata()); a=sum(px)/64
+           return ''.join('1' if p>a else '0' for p in px)
+          def dist(a,b): return sum(x!=y for x,y in zip(a,b))
+          out=pathlib.Path('assets/photos'); out.mkdir(parents=True,exist_ok=True)
+          known=[]
+          for p in out.glob('*.webp'):
+           try: known.append(phash(Image.open(p)))
+           except: pass
+          cand=[]
+          pages=[('Google Maps','https://www.google.com/maps/place/99+km+Coffee+Stop/@12.3817109,79.7919133,17z/data=!3m1!4b1!4m6!3m5!1s0x3a5316fd94ba1329:0x4315c4849508e581!8m2!3d12.3817109!4d79.7919133'),('Google Maps','https://www.google.com/maps/search/99km+Coffee+Thenpakkam'),('YouTube','https://www.youtube.com/@99kmcoffee'),('Instagram','https://www.instagram.com/99km_coffee/')]
+          for src,u in pages:
+           t=get(u).decode('utf-8','ignore').replace('\\/','/').replace('\\u0026','&')
+           print(src,'page bytes',len(t))
+           for m in re.findall(r'https://lh3\.googleusercontent\.com/(?:p|gps-cs-s)/[A-Za-z0-9_\-]+',t): cand.append((src,m+'=w1200-h900-k-no'))
+           for m in re.findall(r'https://i\.ytimg\.com/vi/[A-Za-z0-9_\-]+/[^"\' ]+\.jpg',t): cand.append((src,re.sub(r'/[^/]+\.jpg$','/maxresdefault.jpg',m)))
+           for m in re.findall(r'https://[^"\' ]*scontent[^"\' ]+\.jpg[^"\' ]*',t): cand.append((src,html.unescape(m)))
+          seen=set(); saved=[]; n=0
+          for src,u in cand:
+           if len(saved)>=14: break
+           if u in seen: continue
+           seen.add(u); data=get(u,15)
+           if len(data)<25000: continue
+           try:
+            im=Image.open(io.BytesIO(data)); im.load()
+           except: continue
+           if im.width<560 or im.height<360: continue
+           if im.width/max(im.height,1)>2.4 or im.height/max(im.width,1)>1.8: continue
+           h=phash(im)
+           if any(dist(h,k)<7 for k in known): continue
+           known.append(h); n+=1
+           name=f'visit-{n:02d}.webp'
+           im=ImageOps.exif_transpose(im).convert('RGB'); im.thumbnail((1200,900))
+           im.save(out/name,'WEBP',quality=78,method=6)
+           saved.append((name,src)); print('saved',name,src,im.size)
+          print('NEW PHOTOS',saved)
+          # fallback: reuse existing real photos in strips if harvest is small
+          existing=sorted(p.name for p in out.glob('*.webp'))
+          pool=[s[0] for s in saved]+[e for e in existing if e not in [s[0] for s in saved]]
+          def imgs(k,start=0):
+           r=''
+           for i in range(k):
+            f=pool[(start+i)%len(pool)] if pool else 'hero-night.webp'
+            r+=f'<figure class="xfig"><img src="assets/photos/{f}" alt="Real photo of 99km Coffee Stop, Thenpakkam on GST Road" loading="lazy" decoding="async"><figcaption>At 99km Coffee Stop, Thenpakkam</figcaption></figure>'
+           return r
+          MAPS='https://www.google.com/maps/place/99+km+Coffee+Stop/@12.3817109,79.7919133,17z/data=!3m1!4b1!4m6!3m5!1s0x3a5316fd94ba1329:0x4315c4849508e581!8m2!3d12.3817109!4d79.7919133'
+          SOC=f'''<div class="xsocial"><a href="https://www.instagram.com/99km_coffee/" target="_blank" rel="noopener">📷 Instagram @99km_coffee</a><a href="https://www.youtube.com/@99kmcoffee" target="_blank" rel="noopener">▶ YouTube @99kmcoffee</a><a href="https://www.facebook.com/search/top?q=99km%20Coffee%20Thenpakkam" target="_blank" rel="noopener">f Facebook stories &amp; reels</a><a href="{MAPS}" target="_blank" rel="noopener">📍 Google Maps</a></div>'''
+          def sec(eyebrow,title,intro,body):
+           return f'<section class="xsec" data-expand="1"><div class="xwrap"><p class="xeye">{eyebrow}</p><h2>{title}</h2><p class="xlead">{intro}</p>{body}</div></section>'
+          def cards(items):
+           return '<div class="xgrid">'+''.join(f'<article class="xcard"><div class="xico">{i}</div><h3>{t}</h3><p>{d}</p></article>' for i,t,d in items)+'</div>'
+          S={}
+          S['index.html']=sec('Why travellers remember 99km','More than a coffee stop — a highway ritual','Public listings describe 99km as a traveller-friendly, traditional vegetarian stop built around millet snacks and filter coffee. That simple idea, done consistently on GST Road, is why families plan their break here instead of stopping at random.',
+           '<div class="xstats"><div><strong>4.4★</strong><span>Google Maps rating</span></div><div><strong>13,270</strong><span>Google reviews (Dec 2026)</span></div><div><strong>6 AM–10 PM</strong><span>Listed hours, every day</span></div><div><strong>₹1–200</strong><span>Per-person range reported on Maps*</span></div></div>'
+           +cards([('👤','Meet the founder','99km is led by founder <b>Mano Solomon</b>, whose public Instagram bio sums up the promise: “Traveller Friendly Restaurant — Traditional Healthy Millet Snacks.” <a href="about.html#owner">Read his story →</a>'),('🌾','Millets, not just maida','Millet pongal, millet dosas and traditional snacks sit beside idli, vada and karupatti (palm jaggery) coffee — food that feels lighter on a long drive.'),('🅿️','Built for the break','Maps lists free parking, restrooms, wheelchair-accessible entrance, seating and parking, outdoor seating, a kids menu, and good-for-groups and good-for-kids tags.'),('⚡','Charge, shop, stretch','Public posts show an EV charging inauguration at 99km, and the forecourt signage includes organics, fashions and khadi-style shopping beside the eatery. Exact shop ranges: <em>confirmation needed</em>.')])
+           +f'<h3 class="xsub">Fresh from the road</h3><div class="xphotos">{imgs(4)}</div>'
+           +cards([('💬','What reviewers keep mentioning','Google review topics highlight traditional food, vada, millets and pongal. Recurring themes: ample parking, clean restrooms, quick service and a relaxed family atmosphere — themes, not cherry-picked quotes.'),('🛣️','Chennai ⇄ Trichy, timed right','From Chennai: Tambaram → Chengalpattu → Madurantakam → Acharapakkam → Thenpakkam. From Trichy, the same GST Road in reverse. <a href="visit.html#route">Route planner →</a>')])
+           +SOC+'<p class="xnote">*Price band and rating are as reported on the public Google Maps listing in December 2026 and can change; this site does not invent menu prices.</p>')
+          S['about.html']=sec('The owner','Meet Mano Solomon, founder of 99km Coffee','<span id="owner"></span>Public sources name Mano Solomon as the founder of 99km Coffee. His Instagram account, @99km_coffee, carries his name and describes the place in one line: a traveller-friendly restaurant serving traditional, healthy millet snacks. No personal biography beyond public sources is claimed here.',
+           cards([('🎯','His one-line mission','“Traveller Friendly Restaurant · Traditional Healthy Millet Snacks” — the founder’s own public bio. The menu, parking, restrooms and family seating all serve that sentence.'),('📺','A story people film','Tamil creators and channels — including Wow Tamizhaa, Malathi Views and Be Positive Tamil Magazine — have featured Mano Solomon and the 99km story, from millet food to big highway ideas.'),('✈️','The aeroplane next door','Maps shows “Flite 99 Aircraft Restaurant” beside the stop, and a public interview teases an aeroplane coming to the highway. How it is operated with 99km: <em>confirmation needed</em> before we claim more.'),('⚡','Still adding reasons to stop','A public inauguration poster names “Mr Mano Solomon, Founder, 99km Coffee” for an EV charging station launch at the stop — coffee while the car charges.'),('🌱','Tradition as the brand','Karupatti coffee, millet tiffin, mudakathan keerai dosai and garlic dosai in public food videos: the identity is old Tamil food, presented for today’s highway traveller.'),('🤝','Hospitality travellers notice','Review themes repeatedly praise the welcome — including a reviewer noting the team happily allowed home-made food to be eaten there. That is the reputation the founder has built.')])
+           +f'<div class="xphotos">{imgs(3,2)}</div>'
+           +'<div class="xconfirm"><h3>Confirmation needed from the owner</h3><p>Founding year and Mano Solomon’s fuller biography, the exact relationship with Flite 99 Aircraft Restaurant, current organic / fashion / toy shop ranges, and which enquiry number to publish. Until confirmed, this page sticks to public sources: Instagram @99km_coffee, YouTube @99kmcoffee, Google Maps, and public Tamil interviews.</p></div>'+SOC)
+          S['menu.html']=sec('Eat well on the highway','The millet-first menu, explained','No invented prices here — just what public menus, food videos and reviews actually show, and how to order it well at different points of a journey.',
+           cards([('☕','Karupatti filter coffee','The signature: strong filter coffee sweetened with palm jaggery (karupatti) instead of refined sugar. Public videos call it the must-try at 99km.'),('🌾','Millet tiffin','Millet pongal and millet-based dosas are the healthy core Mano Solomon built the stop around — filling without the heavy, sleepy feeling before more driving.'),('🍃','Mudakathan keerai dosai','Balloon-vine leaf dosai, a traditional Tamil preparation, appears in public food coverage of 99km alongside garlic dosai — greens on the highway, not just fried snacks.'),('🧄','Garlic & masala dosas','Garlic dosai and masala dosa for travellers who want the familiar, done hot and fresh; mini tiffin when you want a little of everything.'),('🍩','Vada, the review favourite','“Vada” is one of the most-mentioned items in Google reviews. Pair masal vadai or medhu vadai with coffee for the classic 20-minute stop.'),('🥜','Snacks for the car','Public coverage shows cashew and traditional snacks — the kind of takeaway that survives the next 100 km better than a cream bun.')])
+           +'<h3 class="xsub">Order by journey</h3>'+cards([('🌅','Early start (from 6 AM)','Idli / mini tiffin + karupatti coffee. Light, quick, back on GST Road before the heat.'),('👨‍👩‍👧','Family lunch break','Millet pongal or dosas for adults, kids-menu items for children, outdoor seating to stretch. Maps tags 99km good for kids and groups.'),('🌙','Evening drive home','Vada + coffee, a browse of the adjoining shops, and an EV top-up if you are charging. Listed hours run to 10 PM.'),('📦','Takeaway, not delivery','Maps lists dine-in and takeaway, with no delivery — this is a place you stop at, which is exactly the point.')])
+           +f'<div class="xphotos">{imgs(4,4)}</div><p class="xnote">Google Maps reports a ₹1–200 per-person range (December 2026). Individual dish prices change and are confirmed at the counter, so none are printed here.</p>')
+          S['gallery.html']=sec('Real photos','More moments from 99km','Additional real, no-watermark photographs of the stop, its food and its forecourt — saved locally as fast WebP images with lazy loading. Sources: Google Maps, Instagram and YouTube public pages.',f'<div class="xphotos xbig">{imgs(12)}</div>'+SOC)
+          S['visit.html']=sec('Route planner','Chennai ⇄ Trichy: plan the 99km break','<span id="route"></span>99km Coffee Stop, GST Road, Thenpakkam, near Acharapakkam (plus code 2RC9+QJ Thenpakkam; 12.3817° N, 79.7919° E).',
+           cards([('⬇️','From Chennai','GST Road south: Tambaram → Chengalpattu → Madurantakam → Acharapakkam → Thenpakkam. The stop sits on the highway itself — no detour into town.'),('⬆️','From Trichy / Villupuram','North on GST Road through Ulundurpet and Tindivanam towards Acharapakkam; Thenpakkam follows. Set “99 km Coffee Stop” in Maps before you leave.'),('🅿️','Parking & access','Free parking lot, wheelchair-accessible parking, entrance and seating are listed on Google Maps; reviewers call the parking ample.'),('⚡','EV charging','Public posts show an EV charging station inaugurated at 99km with founder Mano Solomon — charge while you eat. Connector types: <em>confirmation needed</em>.'),('👨‍👩‍👧','Families & groups','Kids menu, high chairs, outdoor seating, restrooms and “good for groups” listing. Popular times peak around breakfast and lunch — arrive a little early on weekends.'),('🛍️','Shops beside the stop','Forecourt signage shows organics, fashions and khadi-style shopping; reviewers mention browsing the shops. Toy range: <em>confirmation needed</em> — we will not claim it until verified.')])
+           +f'<div class="xphotos">{imgs(3,6)}</div><div class="xconfirm"><h3>Before you set off</h3><p>Listed hours 6 AM–10 PM daily. For group bookings or festival-day timings, call <a href="tel:+919629794099">+91 96297 94099</a> or check the live Google Maps listing.</p></div>'+SOC)
+          S['contact.html']=sec('Follow the journey','99km on social media','The founder’s own channels are the fastest way to see new dishes, offers and highway stories from Thenpakkam.',
+           cards([('📷','Instagram','<a href="https://www.instagram.com/99km_coffee/" target="_blank" rel="noopener">@99km_coffee</a> — Mano Solomon’s account for 99km: millet snacks, traveller moments and announcements.'),('▶️','YouTube','<a href="https://www.youtube.com/@99kmcoffee" target="_blank" rel="noopener">@99kmcoffee</a> — official shorts on traditional vegetarian millet food from the stop.'),('f','Facebook','No single official Facebook page could be verified, so we link to <a href="https://www.facebook.com/search/top?q=99km%20Coffee%20Thenpakkam" target="_blank" rel="noopener">Facebook stories &amp; reels about 99km</a> instead of guessing. Official page: <em>confirmation needed</em>.'),('📍','Google Maps','<a href="'+MAPS+'" target="_blank" rel="noopener">99 km Coffee Stop</a> — 4.4★ from 13,270 reviews, live hours, photos, directions and review themes.'),('☎️','Call the stop','<a href="tel:+919629794099">+91 96297 94099</a> for group stops and timing checks. An enquiries number also appears in the Instagram bio; which number to feature: <em>confirmation needed</em>.'),('❓','Quick answers','Open 6 AM–10 PM · dine-in &amp; takeaway · free parking · restrooms · wheelchair accessible · kids menu · EV charging on site.')])+SOC)
+          css='''
+          .xsec{padding:64px 20px;background:linear-gradient(180deg,#fffaf2,#fff3e2);color:#3a2415}
+          .xwrap{max-width:1180px;margin:0 auto}.xeye{letter-spacing:.18em;text-transform:uppercase;font-size:.78rem;font-weight:700;color:#b45f06;margin:0 0 10px}
+          .xsec h2{font-family:Georgia,serif;font-size:clamp(1.9rem,4vw,3rem);line-height:1.12;margin:0 0 14px;color:#2b1608}
+          .xlead{font-size:1.08rem;line-height:1.75;max-width:820px;color:#5b4030}
+          .xgrid{display:grid;grid-template-columns:repeat(auto-fit,minmax(255px,1fr));gap:18px;margin:28px 0}
+          .xcard{background:#fff;border:1px solid #f0ddc4;border-radius:18px;padding:22px;box-shadow:0 10px 28px rgba(90,45,5,.07)}
+          .xcard h3{margin:8px 0;font-size:1.12rem;color:#2b1608}.xcard p{line-height:1.65;color:#5b4030;margin:0}.xico{font-size:1.7rem}
+          .xcard a,.xconfirm a{color:#b45f06;font-weight:700}
+          .xstats{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:14px;margin:26px 0}
+          .xstats div{background:#2b1608;color:#ffe9cf;border-radius:16px;padding:20px;text-align:center}
+          .xstats strong{display:block;font-size:1.65rem;font-family:Georgia,serif}.xstats span{font-size:.85rem;opacity:.85}
+          .xphotos{display:grid;grid-template-columns:repeat(auto-fit,minmax(230px,1fr));gap:16px;margin:24px 0}
+          .xfig{margin:0;border-radius:18px;overflow:hidden;background:#fff;box-shadow:0 10px 26px rgba(90,45,5,.10)}
+          .xfig img{width:100%;aspect-ratio:4/3;object-fit:cover;display:block}
+          .xfig figcaption{padding:10px 14px;font-size:.88rem;color:#6b4a33}
+          .xsub{font-family:Georgia,serif;font-size:1.5rem;margin:34px 0 6px;color:#2b1608}
+          .xconfirm{background:#fff7e8;border:1.5px dashed #d99a4e;border-radius:18px;padding:22px;margin:26px 0;line-height:1.65}
+          .xsocial{display:flex;flex-wrap:wrap;gap:12px;margin:28px 0 8px}
+          .xsocial a{background:#b45f06;color:#fff;text-decoration:none;font-weight:700;padding:12px 18px;border-radius:999px}
+          .xsocial a:hover{background:#8f4a04}.xnote{font-size:.88rem;color:#7a5c46;line-height:1.6}
+          @media(max-width:640px){.xsec{padding:44px 16px}.xphotos{grid-template-columns:1fr 1fr;gap:10px}.xfig figcaption{display:none}.xsocial a{flex:1 1 42%;text-align:center}}
+          '''
+          pathlib.Path('assets/expand.css').write_text(css)
+          for fn,block in S.items():
+           p=pathlib.Path(fn)
+           if not p.exists(): continue
+           t=p.read_text()
+           if 'expand.css' not in t: t=t.replace('</head>','<link rel="stylesheet" href="assets/expand.css"></head>',1)
+           if 'data-expand' not in t:
+            t=t.replace('</main>',block+'</main>',1) if '</main>' in t else t.replace('<footer',block+'<footer',1)
+           p.write_text(t); print('expanded',fn)
+          src='\n'.join(f'- assets/photos/{n} — {s}' for n,s in saved) or '- No new photos harvested this run; existing real photos reused in new strips.'
+          note=f'''\n\n## Content expansion (Dec 2026)\n\nAdded owner/story (Mano Solomon), why-famous, millet menu guide, route planner, review themes, amenities, social hub and photo sections to index/about/menu/gallery/visit/contact.\n\n### New photos (WebP, lazy-loaded)\n{src}\n\n### Public sources\n- Instagram @99km_coffee (Mano Solomon; traveller-friendly, traditional healthy millet snacks)\n- YouTube @99kmcoffee (traditional vegetarian millet food)\n- Google Maps listing: 4.4 stars, 13,270 reviews, Rs1-200 reported, 6 AM-10 PM, amenities, review topics (traditional/vada/millets/pongal), plus code 2RC9+QJ Thenpakkam\n- Public Tamil interviews/features: Wow Tamizhaa, Malathi Views, Be Positive Tamil Magazine; EV charging inauguration poster naming Mano Solomon as founder\n- Facebook: no verified official page found; site links to Facebook search for stories/reels\n\n### Confirmation needed from owner\nFounding year/full bio, Flite 99 Aircraft Restaurant relationship, organic/fashion/toy shop ranges, EV connector types, official Facebook page, preferred enquiries number. No menu prices, awards or reviews invented.\n'''
+          r=pathlib.Path('README.md'); rt=r.read_text() if r.exists() else ''
+          if 'Content expansion (Dec 2026)' not in rt: r.write_text(rt+note)
+          print('DONE new photos:',len(saved))
+          PY
+      - name: Commit expansion
+        run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo "nothing to commit" || git commit -m "Expand site: owner story, menu guide, route planner, social hub and more real photos"
+          git push
