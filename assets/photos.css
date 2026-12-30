@@ -1,2 +1,4 @@
 .brand{display:inline-flex;align-items:center;gap:.6rem}.brand::before{content:"";width:44px;height:44px;flex:0 0 44px;border-radius:50%;background:#fff url("photos/logo.webp") center/cover}footer .brand::before{width:56px;height:56px;flex-basis:56px}.heroimg,.wide{width:100%;height:auto;display:block;border:2px solid #241a12}.ph{width:100%;height:100%;object-fit:cover;display:block;aspect-ratio:4/3}.fig{margin:0}.fig figcaption{font-size:.9rem;padding:.5rem 0}.reviews{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:1rem}.rev{border-top:3px solid #d99a16;padding-top:.6rem}.yt,.map{aspect-ratio:16/9;width:100%;border:0}
 .hero{display:block!important}.hero h1{max-width:14ch}.brand{text-decoration:none}.brand:has(img)::before{display:none}header{align-items:center}main .fig{margin:1.5rem 0}
+
+header{padding-top:1rem}
