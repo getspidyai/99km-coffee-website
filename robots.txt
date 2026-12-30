@@ -1,0 +1,3 @@
+User-agent: *
+Allow: /
+Sitemap: https://getspidyai.github.io/99km-coffee-website/sitemap.xml
