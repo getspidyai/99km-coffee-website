@@ -1,0 +1,32 @@
+name: Fix expansion details
+on:
+  push:
+    paths: ['.github/workflows/fix-expand.yml']
+permissions: {contents: write}
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - run: |
+          python3 <<'PY'
+          import pathlib,re
+          plan={'index.html':[2,3,4,5],'about.html':[6,7,8],'menu.html':[9,10,11,12],'visit.html':[13,1,2]}
+          for fn,nums in plan.items():
+           p=pathlib.Path(fn); t=p.read_text(); it=iter(nums)
+           def rep(m):
+            try: n=next(it)
+            except StopIteration: return m.group(0)
+            return m.group(1)+f'visit-{n:02d}.webp'+m.group(2)
+           t=re.sub(r'(<figure class="xfig"><img src="assets/photos/)[^"]+(" alt="Real photo)',rep,t)
+           p.write_text(t)
+          for fn in ['index.html','about.html','menu.html','gallery.html','visit.html','contact.html']:
+           p=pathlib.Path(fn); t=p.read_text()
+           t=t.replace('+919629794099','+919629781777').replace('+91 96297 94099','+91 96297 81777')
+           p.write_text(t)
+          print('fixed')
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A && git commit -m "Fix phone number and spread new photos across pages" && git push
