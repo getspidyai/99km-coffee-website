@@ -1,0 +1,80 @@
+name: Expand 99km photos v2
+on:
+  push:
+    paths: ['.github/workflows/expand-photos.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  photos:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with: {python-version: '3.12'}
+      - run: pip install --quiet pillow
+      - run: |
+          python3 <<'PY'
+          import io,re,html,json,urllib.request,urllib.parse,pathlib
+          from PIL import Image,ImageOps
+          UA={'User-Agent':'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 Chrome/126 Safari/537.36','Accept-Language':'en-IN,en;q=0.9'}
+          def get(u,t=25):
+           try:
+            with urllib.request.urlopen(urllib.request.Request(u,headers=UA),timeout=t) as r: return r.read()
+           except Exception as e: print('fail',u[:80],e); return b''
+          def ph(im):
+           g=ImageOps.grayscale(im).resize((8,8)); p=list(g.getdata()); a=sum(p)/64
+           return ''.join('1' if x>a else '0' for x in p)
+          out=pathlib.Path('assets/photos'); known=[]
+          for p in out.glob('*.webp'):
+           try: known.append(ph(Image.open(p)))
+           except: pass
+          cand=[]; qs=['"99km Coffee" Thenpakkam','"99 km Coffee Stop" GST Road','99km coffee Acharapakkam millet','"99km Coffee" Mano Solomon']
+          for q in qs:
+           e=urllib.parse.quote(q)
+           t=get(f'https://www.bing.com/images/search?q={e}&form=HDRSC2').decode('utf-8','ignore')
+           print('bing',q,len(t))
+           for m in re.findall(r'murl&quot;:&quot;(https?://[^&]+?)&quot;',t): cand.append(('Bing Images / web',html.unescape(m)))
+           t=get(f'https://www.google.com/search?q={e}&udm=2').decode('utf-8','ignore').replace('\\/','/')
+           print('google',q,len(t))
+           for m in re.findall(r'https://lh3\.googleusercontent\.com/(?:p|gps-cs-s)/[A-Za-z0-9_\-]+',t): cand.append(('Google Maps',m+'=w1200-h900-k-no'))
+           for m in re.findall(r'https://encrypted-tbn0\.gstatic\.com/images\?q=tbn:[A-Za-z0-9_\-]+',t): cand.append(('Google Images',m+'&s=10'))
+          for src,u in [('YouTube','https://www.youtube.com/results?search_query=99km+coffee+thenpakkam'),('Tripadvisor','https://www.tripadvisor.in/Search?q=99km+Coffee+Thenpakkam'),('Restaurant Guru','https://restaurantguru.in/99-km-Coffee-Stop-Thenpakkam')]:
+           t=get(u).decode('utf-8','ignore').replace('\\/','/'); print(src,len(t))
+           for m in re.findall(r'https://i\.ytimg\.com/vi/[A-Za-z0-9_\-]+/[^"\' ]+\.jpg',t): cand.append((src,re.sub(r'/[^/]+\.jpg$','/maxresdefault.jpg',m)))
+           for m in re.findall(r'https://media-cdn\.tripadvisor\.com/media/photo-[^"\' ]+\.jpg',t): cand.append((src,m))
+           for m in re.findall(r'https://img[0-9]*\.restaurantguru\.com/[^"\' ]+\.jpg',t): cand.append((src,m))
+          bad=('shutterstock','dreamstime','alamy','getty','watermark','logo','favicon','sprite','icon')
+          start=max([int(re.search(r'(\d+)',p.stem).group(1)) for p in out.glob('visit-*.webp')]+[0])
+          seen=set(); saved=[]
+          for src,u in cand:
+           if len(saved)>=12: break
+           if u in seen or any(b in u.lower() for b in bad): continue
+           seen.add(u); d=get(u,15)
+           if len(d)<22000: continue
+           try:
+            im=Image.open(io.BytesIO(d)); im.load()
+           except: continue
+           if im.width<540 or im.height<340: continue
+           if im.width/im.height>2.4 or im.height/im.width>1.8: continue
+           h=ph(im)
+           if any(sum(a!=b for a,b in zip(h,k))<7 for k in known): continue
+           known.append(h); start+=1; name=f'visit-{start:02d}.webp'
+           im=ImageOps.exif_transpose(im).convert('RGB'); im.thumbnail((1200,900)); im.save(out/name,'WEBP',quality=78,method=6)
+           saved.append((name,src)); print('saved',name,src,im.size)
+          print('NEW',saved)
+          files=sorted([p.name for p in out.glob('visit-*.webp')])+[x for x in ['storefront-day.webp','hero.webp','interior.webp','meals.webp','adai.webp','sign.webp'] if (out/x).exists()]
+          figs=''.join(f'<figure class="xfig"><img src="assets/photos/{f}" alt="Real photo of 99km Coffee Stop, Thenpakkam on GST Road" loading="lazy" decoding="async"><figcaption>At 99km Coffee Stop, Thenpakkam</figcaption></figure>' for f in files)
+          g=pathlib.Path('gallery.html'); t=g.read_text()
+          t2=re.sub(r'<div class="xphotos xbig">.*?</div><div class="xsocial">','<div class="xphotos xbig">'+figs+'</div><div class="xsocial">',t,flags=re.S)
+          g.write_text(t2); print('gallery photos',len(files),'changed',t2!=t)
+          r=pathlib.Path('README.md'); rt=r.read_text()
+          add='\n'.join(f'- assets/photos/{n} — {s}' for n,s in saved)
+          if add and 'Photo expansion v2' not in rt: r.write_text(rt+f'\n\n### Photo expansion v2\n{add}\n')
+          PY
+      - run: |
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add -A
+          git diff --cached --quiet && echo none || git commit -m "Add more real WebP photos and unique gallery"
+          git push
