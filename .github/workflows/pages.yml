@@ -17,9 +17,16 @@ jobs:
         run: |
           if [ -f 99km-5ac0690d.zip ]; then
             unzip -o 99km-5ac0690d.zip -d _extract
+            mkdir -p _inner
+            for z in _extract/*.zip; do [ -f "$z" ] && unzip -o "$z" -d _inner; done
+            SRC=$(find _inner _extract -type d -name site | head -n 1)
+            echo "Site dir: $SRC"
+            find _extract _inner -maxdepth 3 | sort
+            test -n "$SRC"
+            test -f "$SRC/index.html"
             rm -rf assets index.html menu.html gallery.html about.html visit.html contact.html terms.html privacy.html sitemap.xml robots.txt .nojekyll
-            cp -a _extract/site/. .
-            rm -rf _extract 99km-5ac0690d.zip 99km.zip
+            cp -a "$SRC"/. .
+            rm -rf _extract _inner 99km-5ac0690d.zip 99km.zip
             git config user.name "github-actions[bot]"
             git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
             git add -A
