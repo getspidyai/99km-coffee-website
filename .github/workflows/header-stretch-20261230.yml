@@ -1,0 +1,51 @@
+name: Mobile header full width stretch
+on:
+  push:
+    paths: ['.github/workflows/header-stretch-20261230.yml']
+  workflow_dispatch:
+permissions:
+  contents: write
+jobs:
+  fix:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - name: Append final header stretch CSS and cache-bust
+        run: |
+          python3 <<'PY'
+          import pathlib,re
+          css=pathlib.Path('assets/expand.css'); c=css.read_text()
+          block='''
+          /* HEADER-STRETCH-20261230 final authority: full-width phone header, brand left, call right, nav below; keep single-column content */
+          @media (max-width:900px){
+          html,body{width:100%!important;max-width:100%!important;overflow-x:clip!important;margin:0!important}
+          .topbar,.site-head,header.site-head{width:100vw!important;max-width:100vw!important;margin:0!important;left:0!important;right:0!important;box-sizing:border-box!important}
+          .topbar .wrap,.topbar>.wrap{width:100%!important;max-width:none!important;margin:0!important;padding:7px 14px!important;display:flex!important;flex-direction:row!important;flex-wrap:wrap!important;justify-content:space-between!important;align-items:center!important;gap:4px 12px!important;text-align:left!important;box-sizing:border-box!important}
+          .head-in,header .head-in,.site-head .wrap{width:100%!important;max-width:none!important;margin:0!important;padding:10px 14px 8px!important;display:grid!important;grid-template-columns:minmax(0,1fr) auto!important;grid-template-areas:"brand call" "nav nav"!important;align-items:center!important;column-gap:12px!important;row-gap:8px!important;box-sizing:border-box!important;text-align:left!important}
+          .brand{grid-area:brand!important;justify-self:start!important;display:flex!important;flex-direction:row!important;align-items:center!important;justify-content:flex-start!important;gap:10px!important;min-width:0!important;max-width:100%!important;text-align:left!important}
+          .brand img{width:44px!important;height:44px!important;flex:0 0 44px!important}
+          .brand .bname{font-size:1.08rem!important;line-height:1.05!important;white-space:nowrap!important;text-align:left!important}
+          .brand .bsub{font-size:.64rem!important;letter-spacing:.1em!important;white-space:nowrap!important;text-align:left!important}
+          .head-in .call,header .call{grid-area:call!important;justify-self:end!important;align-self:center!important;white-space:nowrap!important;padding:10px 14px!important;margin:0!important}
+          header nav.main,.head-in nav.main,nav.main{grid-area:nav!important;width:100%!important;max-width:none!important;margin:0!important;padding:2px 0 0!important;display:flex!important;flex-direction:row!important;flex-wrap:nowrap!important;justify-content:space-between!important;align-items:center!important;gap:2px!important;overflow-x:auto!important;overflow-y:hidden!important;scrollbar-width:none!important;-webkit-overflow-scrolling:touch!important;box-sizing:border-box!important}
+          header nav.main::-webkit-scrollbar{display:none!important}
+          header nav.main a,nav.main a{flex:1 0 auto!important;text-align:center!important;white-space:nowrap!important;padding:9px 8px!important;margin:0!important}
+          .xgrid,.menu-grid,.gallery,.grid,.cards{grid-template-columns:1fr!important}
+          }
+          @media (max-width:380px){.brand .bsub{display:none!important}.brand .bname{font-size:.98rem!important}.head-in .call{padding:9px 11px!important;font-size:.86rem!important}.head-in{padding-left:12px!important;padding-right:12px!important}}
+          '''
+          if 'HEADER-STRETCH-20261230' not in c: css.write_text(c+block)
+          for p in pathlib.Path('.').glob('*.html'):
+           s=p.read_text(); s2=re.sub(r'(assets/[^"\' ]+\.css)(\?v=[^"\' ]*)?',r'\1?v=20261230hdr',s)
+           if s2!=s: p.write_text(s2); print(p)
+          r=pathlib.Path('README.md'); t=r.read_text()
+          if 'Mobile header stretch' not in t: r.write_text(t+'\n\n## Mobile header stretch (30 Dec 2026)\n\nFinal CSS authority: phone header stretches full width, logo/name left, call button right, navigation full width below, no centred narrow column, no overlap; content remains single-column. Cache-busted ?v=20261230hdr.\n')
+          print('header stretch done')
+          PY
+      - name: Commit header stretch
+        run: |
+          git config user.name actions-user
+          git config user.email actions@github.com
+          git add -A
+          git diff --cached --quiet || git commit -m 'Fix mobile header full width stretch brand left call right nav below'
+          git push
