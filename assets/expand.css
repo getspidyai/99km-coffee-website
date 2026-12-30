@@ -124,3 +124,15 @@ table{display:block!important;overflow-x:auto!important;max-width:100%!important
 input,select,textarea{width:100%!important;max-width:100%!important;font-size:16px!important}
 iframe{width:100%!important;height:320px!important}
 }
+
+/* MOBILE-FIX-20261230m3 universal single column */
+@media (max-width:900px){
+*{grid-template-columns:minmax(0,1fr)!important}
+.xsec{padding:48px 18px!important}.xwrap{width:100%!important;max-width:100%!important}
+.xgrid,.xstats,.xphotos,.timeline,.grid,.photo-grid,.gallery-grid{display:grid!important;grid-template-columns:minmax(0,1fr)!important;gap:18px!important;width:100%!important}
+.xgrid>*,.xstats>*,.xphotos>*,.timeline>*{min-width:0!important;width:100%!important;max-width:100%!important}
+.xphotos img{width:100%!important;height:250px!important;object-fit:cover}
+.xstats div{padding:16px!important}.strip .wrap,.price-row,.hero-owner,.btns{display:flex!important;flex-direction:column!important;align-items:stretch!important;gap:12px!important;text-align:center!important}
+.tl{padding:18px!important}.tl .yr{margin-bottom:6px}
+.owner-copy,.owner-intro,.prose,.sec-head{max-width:100%!important;width:100%!important}
+}
