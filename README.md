@@ -33,3 +33,18 @@ Added owner/story (Mano Solomon), why-famous, millet menu guide, route planner, 
 
 ### Confirmation needed from owner
 Founding year/full bio, Flite 99 Aircraft Restaurant relationship, organic/fashion/toy shop ranges, EV connector types, official Facebook page, preferred enquiries number. No menu prices, awards or reviews invented.
+
+
+### Photo expansion v2
+- assets/photos/visit-02.webp — Bing Images / web
+- assets/photos/visit-03.webp — Bing Images / web
+- assets/photos/visit-04.webp — Bing Images / web
+- assets/photos/visit-05.webp — Bing Images / web
+- assets/photos/visit-06.webp — Bing Images / web
+- assets/photos/visit-07.webp — Bing Images / web
+- assets/photos/visit-08.webp — Bing Images / web
+- assets/photos/visit-09.webp — Bing Images / web
+- assets/photos/visit-10.webp — Bing Images / web
+- assets/photos/visit-11.webp — Bing Images / web
+- assets/photos/visit-12.webp — Bing Images / web
+- assets/photos/visit-13.webp — Bing Images / web
