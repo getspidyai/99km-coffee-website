@@ -327,3 +327,16 @@ iframe{width:100%!important;height:320px!important}
 .tl{padding:18px!important}.tl .yr{margin-bottom:6px}
 .owner-copy,.owner-intro,.prose,.sec-head{max-width:100%!important;width:100%!important}
 }
+
+/* Apple design principles polish */
+html{scroll-behavior:smooth;-webkit-text-size-adjust:100%}
+body{-webkit-font-smoothing:antialiased;text-rendering:optimizeLegibility;letter-spacing:-.011em}
+h1,h2,h3{letter-spacing:-.022em;line-height:1.08;text-wrap:balance}
+p{line-height:1.65;text-wrap:pretty}
+a,button{-webkit-tap-highlight-color:transparent}
+:focus-visible{outline:2px solid currentColor;outline-offset:3px;border-radius:4px}
+@media (prefers-reduced-motion:reduce){html{scroll-behavior:auto}}
+.topbar{backdrop-filter:saturate(180%) blur(20px);-webkit-backdrop-filter:saturate(180%) blur(20px)}
+.wrap,.w{padding-inline:clamp(20px,5vw,48px)}
+section{padding-block:clamp(72px,10vw,128px)}
+@media(max-width:640px){.topbar .wrap{align-items:center;gap:12px}nav.main a{padding-block:8px}section{padding-block:64px}}
